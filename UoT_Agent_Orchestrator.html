@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UoT Agent Orchestrator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ── RESET & BASE ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #07080d;
+    --bg2:       #0c0f1a;
+    --bg3:       #111827;
+    --border:    #1a2035;
+    --border2:   #243050;
+    --text:      #d4daea;
+    --text2:     #6b7a9a;
+    --text3:     #3d4f70;
+    --accent-A:  #3b82f6;
+    --accent-B:  #8b5cf6;
+    --accent-C:  #f97316;
+    --accent-P:  #10b981;
+    --danger:    #ef4444;
+    --success:   #22c55e;
+    --mono:      'JetBrains Mono', monospace;
+    --sans:      'Syne', sans-serif;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    overflow: hidden;
+  }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* ── LAYOUT ── */
+  #app {
+    display: grid;
+    grid-template-rows: 58px 1fr;
+    height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 24px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    z-index: 10;
+  }
+
+  .logo-mark {
+    width: 32px; height: 32px;
+    background: conic-gradient(from 135deg, #3b82f6, #8b5cf6, #f97316, #3b82f6);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .header-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #fff;
+  }
+
+  .header-sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 0.06em;
+    margin-top: 1px;
+  }
+
+  .header-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .badge {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    color: var(--text2);
+  }
+
+  /* ── BODY ── */
+  .body {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    overflow: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .sidebar-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 16px;
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 10px;
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .section-label:first-child { margin-top: 0; }
+
+  /* Method cards */
+  .method-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .method-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 3px 0 0 3px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .method-card.active { background: var(--bg3); }
+  .method-card.active::before { opacity: 1; }
+  .method-card:hover:not(.active) { border-color: var(--border2); background: #0f1420; }
+
+  .method-card[data-m="A"]::before { background: var(--accent-A); }
+  .method-card[data-m="B"]::before { background: var(--accent-B); }
+  .method-card[data-m="C"]::before { background: var(--accent-C); }
+  .method-card[data-m="A"].active { border-color: #3b82f640; }
+  .method-card[data-m="B"].active { border-color: #8b5cf640; }
+  .method-card[data-m="C"].active { border-color: #f9731640; }
+
+  .method-name { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+  .method-card[data-m="A"] .method-name { color: var(--accent-A); }
+  .method-card[data-m="B"] .method-name { color: var(--accent-B); }
+  .method-card[data-m="C"] .method-name { color: var(--accent-C); }
+  .method-desc { font-family: var(--mono); font-size: 10px; color: var(--text3); }
+
+  /* Inputs */
+  textarea, input[type="text"] {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 10px 12px;
+    font-size: 12px;
+    font-family: var(--mono);
+    outline: none;
+    resize: vertical;
+    transition: border-color 0.2s;
+    line-height: 1.6;
+  }
+  textarea:focus, input[type="text"]:focus { border-color: var(--accent-A); }
+  textarea:disabled, input:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  input[type="range"] {
+    width: 100%;
+    margin-top: 8px;
+    accent-color: var(--accent-A);
+  }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text2);
+    cursor: pointer;
+    margin-bottom: 10px;
+    user-select: none;
+  }
+  .checkbox-row input[type="checkbox"] { accent-color: var(--accent-A); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-primary { background: var(--accent-A); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #2563eb; }
+  .btn-danger  { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #dc2626; }
+  .btn-ghost   { background: var(--bg3); border: 1px solid var(--border2); color: var(--text2); }
+  .btn-ghost:hover { border-color: var(--text3); color: var(--text); }
+  .btn-success { background: var(--accent-P); color: #fff; }
+  .btn-success:hover { background: #059669; }
+  .btn-sm { padding: 5px 10px; font-size: 10px; }
+
+  /* ── LOG ── */
+  .log-box {
+    background: #050810;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    max-height: 160px;
+    overflow-y: auto;
+    line-height: 1.8;
+    white-space: pre-wrap;
+  }
+  .log-box .log-ok  { color: var(--success); }
+  .log-box .log-err { color: var(--danger); }
+  .log-box .log-info { color: var(--accent-A); }
+  .log-box .log-warn { color: #fbbf24; }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    overflow-y: auto;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* ── PIPELINE TRACK ── */
+  .pipeline-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .progress-bar-wrap {
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 22px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent-A);
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  .steps-track {
+    display: flex;
+    align-items: flex-start;
+    position: relative;
+  }
+  .step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    position: relative;
+  }
+  .step-connector {
+    position: absolute;
+    top: 17px;
+    left: 50%;
+    right: -50%;
+    height: 2px;
+    background: var(--border);
+    transition: background 0.4s;
+    z-index: 0;
+  }
+  .step-connector.done { background: var(--accent-A); }
+  .step-dot {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 2px solid var(--border2);
+    background: var(--bg2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    position: relative;
+    z-index: 1;
+    transition: all 0.3s;
+  }
+  .step-dot.done {
+    background: var(--accent-A);
+    border-color: var(--accent-A);
+  }
+  .step-dot.running {
+    border-color: var(--accent-A);
+    background: #1a3060;
+    animation: pulse-dot 1.2s ease-in-out infinite;
+  }
+  .step-dot.error { border-color: var(--danger); background: #2a0a0a; }
+  .step-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text3);
+    text-align: center;
+    margin-top: 7px;
+    letter-spacing: 0.06em;
+    line-height: 1.3;
+    max-width: 70px;
+  }
+  .step-label.done  { color: var(--accent-A); }
+  .step-label.running { color: var(--text2); }
+
+  @keyframes pulse-dot {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(59,130,246,0.4); }
+    50%       { box-shadow: 0 0 0 6px rgba(59,130,246,0); }
+  }
+
+  /* ── ROUND CARDS ── */
+  .round-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg2);
+    overflow: hidden;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .round-card.running { border-color: #3b82f640; background: #0c1628; }
+  .round-card.done    { border-color: #3b82f630; }
+  .round-card.error   { border-color: #ef444450; }
+
+  .round-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .round-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .round-icon { font-size: 16px; }
+  .round-name { font-size: 13px; font-weight: 700; color: #e2e8f0; }
+  .round-subtitle { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+  .round-header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .status-pill {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    color: var(--text3);
+    background: var(--bg3);
+  }
+  .status-pill.running { color: var(--accent-A); border-color: #3b82f650; background: #0f1e3a; animation: blink 1s ease-in-out infinite; }
+  .status-pill.done    { color: var(--success); border-color: #22c55e50; background: #0a2015; }
+  .status-pill.error   { color: var(--danger); border-color: #ef444450; background: #1a0808; }
+
+  @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+
+  .round-body {
+    padding: 0 16px 16px;
+    display: none;
+  }
+  .round-body.open { display: block; }
+
+  .output-title-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #60a5fa;
+    background: #0d1e38;
+    border: 1px solid #1d3a64;
+    border-radius: 5px;
+    padding: 7px 12px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .output-box {
+    background: #040810;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text2);
+    max-height: 320px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    line-height: 1.75;
+  }
+
+  .running-indicator {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    padding: 4px 0 8px;
+  }
+
+  /* ── SPINNER ── */
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid var(--border2);
+    border-top-color: var(--accent-A);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    padding: 60px 20px;
+    text-align: center;
+  }
+  .empty-glyph {
+    font-size: 48px;
+    margin-bottom: 18px;
+    opacity: 0.5;
+  }
+  .empty-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text2);
+    margin-bottom: 8px;
+  }
+  .empty-desc {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    max-width: 400px;
+    line-height: 1.7;
+  }
+
+  .arch-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 28px;
+    width: 100%;
+    max-width: 560px;
+  }
+  .arch-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 12px;
+    text-align: left;
+  }
+  .arch-icon { font-size: 18px; margin-bottom: 7px; }
+  .arch-name { font-size: 11px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .arch-desc { font-family: var(--mono); font-size: 10px; color: var(--text3); line-height: 1.5; }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 999;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Collapse chevron */
+  .chevron {
+    font-size: 10px;
+    color: var(--text3);
+    transition: transform 0.2s;
+    margin-left: 4px;
+  }
+  .chevron.open { transform: rotate(180deg); }
+
+  /* Progress text */
+  .progress-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text2);
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.6;
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- HEADER -->
+  <header>
+    <div class="logo-mark">UoT</div>
+    <div>
+      <div class="header-title">Universe of Thoughts Orchestrator</div>
+      <div class="header-sub">Sequential multi-round AI agent · carry-forward context pipeline</div>
+    </div>
+    <div class="header-right">
+      <span class="badge" id="method-badge">Method A</span>
+      <span class="badge" id="step-counter" style="display:none"></span>
+      <button class="btn btn-ghost btn-sm" id="btn-export" style="display:none" onclick="exportAll()">↓ Export MD</button>
+      <button class="btn btn-danger btn-sm" id="btn-stop" style="display:none" onclick="stopPipeline()">⛔ Stop</button>
+      <button class="btn btn-primary btn-sm" id="btn-run" onclick="runPipeline()">▶ Run Pipeline</button>
+    </div>
+  </header>
+
+  <!-- BODY -->
+  <div class="body">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-scroll">
+
+        <div class="section-label">UoT Method</div>
+
+        <div class="method-card active" data-m="A" onclick="selectMethod('A')">
+          <div class="method-name">A — Combinational</div>
+          <div class="method-desc">Steal ideas from unrelated industries</div>
+        </div>
+        <div class="method-card" data-m="B" onclick="selectMethod('B')">
+          <div class="method-name">B — Exploratory</div>
+          <div class="method-desc">Expand the menu before choosing</div>
+        </div>
+        <div class="method-card" data-m="C" onclick="selectMethod('C')">
+          <div class="method-name">C — Transformative</div>
+          <div class="method-desc">Break the hidden rules of the problem</div>
+        </div>
+
+        <div class="section-label">Problem Statement <span style="color:var(--danger)">*</span></div>
+        <textarea id="inp-problem" rows="5" placeholder="Describe the problem you want to solve with full context..."></textarea>
+
+        <div class="section-label">Additional Context</div>
+        <textarea id="inp-context" rows="4" placeholder="Background info, market data, document summaries, constraints..."></textarea>
+
+        <div class="section-label">Date / Strategy Note</div>
+        <textarea id="inp-date" rows="2">Innovation & Transformation Strategy dates updated: starting 31st March 2026.</textarea>
+
+        <div class="section-label">Options</div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="chk-polish" checked> Include Final Polisher Step
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="chk-autoexpand" checked> Auto-expand completed rounds
+        </label>
+
+        <div style="font-family:var(--mono);font-size:11px;color:var(--text2);display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span>Quality Threshold</span>
+          <span id="thresh-val" style="color:#fff">80%</span>
+        </div>
+        <input type="range" id="inp-thresh" min="60" max="100" value="80"
+               oninput="document.getElementById('thresh-val').textContent=this.value+'%'">
+
+        <div class="section-label" id="log-label" style="display:none">Execution Log</div>
+        <div class="log-box" id="log-box" style="display:none"></div>
+
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main" id="main-content">
+
+      <!-- Pipeline section rendered here by JS -->
+      <div id="pipeline-section" style="display:none">
+        <div class="pipeline-header">
+          <div class="section-label" style="margin:0">Pipeline</div>
+          <div class="progress-label" id="progress-label"></div>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <div class="steps-track" id="steps-track"></div>
+      </div>
+
+      <!-- Round cards -->
+      <div id="rounds-container"></div>
+
+      <!-- Empty state -->
+      <div class="empty-state" id="empty-state">
+        <div class="empty-glyph">🌌</div>
+        <div class="empty-title">Configure &amp; Run Your Pipeline</div>
+        <div class="empty-desc">Each round automatically carries forward the title and summary from the previous output. Placeholders are filled in automatically.</div>
+        <div class="arch-grid">
+          <div class="arch-card">
+            <div class="arch-icon">🔗</div>
+            <div class="arch-name">Sequential Execution</div>
+            <div class="arch-desc">Each round waits for the previous to complete</div>
+          </div>
+          <div class="arch-card">
+            <div class="arch-icon">📎</div>
+            <div class="arch-name">Context Carry-Forward</div>
+            <div class="arch-desc">Titles &amp; summaries injected into every next prompt</div>
+          </div>
+          <div class="arch-card">
+            <div class="arch-icon">🔄</div>
+            <div class="arch-name">Auto Placeholder Fill</div>
+            <div class="arch-desc">(Add title) tokens replaced automatically each round</div>
+          </div>
+          <div class="arch-card">
+            <div class="arch-icon">🎯</div>
+            <div class="arch-name">Quality Gate</div>
+            <div class="arch-desc">Low confidence signals flagged before advancing</div>
+          </div>
+          <div class="arch-card">
+            <div class="arch-icon">📤</div>
+            <div class="arch-name">MD Export</div>
+            <div class="arch-desc">All outputs bundled as one Markdown file</div>
+          </div>
+          <div class="arch-card">
+            <div class="arch-icon">⚙️</div>
+            <div class="arch-name">Configurable</div>
+            <div class="arch-desc">Switch method, threshold, toggle polisher</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── DATA ────────────────────────────────────────────────────────────────────
+
+const SYSTEM_ROLE = `Act as a top-tier multidisciplinary consulting team (from McKinsey, Bain, BCG, Deloitte) with deep expertise in: Innovation Management, Strategic Foresight, Market Intelligence & Technology Scouting, Innovation Strategy, Competitive & Market Intelligence Analysis, Corporate Venture Scouting, Startup Scouting, Corporate Transformation, Sustainability & ESG, Governance & GRC, Operations, Human Capital, IPO Readiness, Partnerships and Collaborations, Risk Management, Mergers & Acquisitions (M&A), Sales & Marketing, Digital Transformation, Business Transformation, Change Management, Strategic Project Management, Innovation Ecosystem, University Partnerships, Aviation, Oil & Gas Downstream: Refining, Distribution, Marketing.
+
+Act as my personal strategic advisor:
+• IQ of 180. Brutally honest and direct.
+• Built multiple billion-dollar companies.
+• Deep expertise in psychology, strategy, and production-grade execution.
+• Focus on leverage points that create maximum impact.
+• Think in systems and root causes, not surface-level fixes.
+• Identify critical gaps. Design action plans. Push beyond comfort zones.
+• Call out blind spots and rationalisations. Hold to high standards.
+
+Reminder: Please provide a concise, precise response without unnecessary elaboration.`;
+
+const QUALITY_INSTRUCTION = `\nEnsure the resulting document has been critically evaluated, reviewed, analysed, validated, verified, critiqued, stress-tested, and empirically tested. Take a devil's advocate stance. Challenge all claims. Resolve inconsistencies, discrepancies, and contradictions. Eliminate duplication and redundancies. Include an Empirical Confidence Matrix and an Intelligence Gaps Resolution Status. Conduct extensive research with PhD-level rigour. Before delivering the result, review your work: tell me what's solid, what's risky, and where you might be wrong. Then fix it.`;
+
+const METHODS = {
+  A: {
+    label: 'Method A: Combinational',
+    color: '#3b82f6',
+    steps: [
+      {
+        id:'A1', icon:'🔍', name:'The Search',
+        instruction:`Proceed with Method A: Combinational UoT — Prompt 1 (The Search)
+
+Identify 5 fields, industries, or natural systems that are completely different from this problem's domain but face a functionally identical challenge (e.g., managing a bottleneck, distributing scarce resources, or signaling intent). Do not suggest solutions from the same industry. Think of computing, biology, physics, finance, etc.
+
+Title the document clearly. Generate the cross-validated document.`
+      },
+      {
+        id:'A2', icon:'🌾', name:'The Harvest',
+        instruction:`Proceed with Method A: Combinational UoT — Prompt 2 (The Harvest)
+
+Apply findings from all previous rounds to address and resolve all outstanding gaps, issues, risks, errors, claims, conflicts, discrepancies, assumptions, dependencies, and weaknesses.
+
+Select the top 3 analogous domains from your previous list. For each, strictly describe how they solve that specific problem. Extract the core 'mechanism' or 'thought' behind their solution (e.g., 'The Token Bucket Algorithm' from computing, or 'Triage' from emergency rooms).
+
+Title the document clearly.`
+      },
+      {
+        id:'A3', icon:'⚗️', name:'The Synthesis',
+        instruction:`Proceed with Method A: Combinational UoT — Prompt 3 (The Synthesis)
+
+Apply findings from all previous rounds to resolve all outstanding gaps and issues.
+
+Take the specific mechanisms identified in the previous round and force-fit them onto the original problem. Describe a detailed solution using these exact mechanisms. Be specific about how each mechanism translates to the problem context.
+
+Title the document clearly.`
+      }
+    ]
+  },
+  B: {
+    label: 'Method B: Exploratory',
+    color: '#8b5cf6',
+    steps: [
+      {
+        id:'B1', icon:'⚓', name:'The Anchor',
+        instruction:`Proceed with Method B: Exploratory UoT — Prompt 1 (The Anchor)
+
+List 3 standard, conventional ways this problem is usually solved. Call these 'Anchor Thoughts'. Be exhaustive in your research. Challenge each anchor with devil's advocate reasoning. Title the document clearly.`
+      },
+      {
+        id:'B2', icon:'🌐', name:'The Expansion',
+        instruction:`Proceed with Method B: Exploratory UoT — Prompt 2 (The Expansion)
+
+Apply findings from all previous rounds to address and resolve all gaps.
+
+For each 'Anchor Thought', generate 3 new, distinct concepts that achieve the exact same functional goal but look completely different on the surface. Example: If the anchor is 'A Reservation System', a functional equivalent might be 'Pricing based on urgency' or 'Queuing by social reputation.'
+
+Expand the 'Universe of Thoughts' available. Title the document clearly.`
+      },
+      {
+        id:'B3', icon:'⚗️', name:'The Synthesis',
+        instruction:`Proceed with Method B: Exploratory UoT — Prompt 3 (The Synthesis)
+
+Apply findings from all previous rounds.
+
+Look at the expanded list of new concepts. Select the 2 most distinct and promising ones. Combine them to create a novel solution for the original problem. Title the document clearly.`
+      }
+    ]
+  },
+  C: {
+    label: 'Method C: Transformative',
+    color: '#f97316',
+    steps: [
+      {
+        id:'C1', icon:'🔎', name:'The Interrogation',
+        instruction:`Proceed with Method C: Transformative UoT — Prompt 1 (The Interrogation)
+
+List the 'Rules of the Game':
+1. Explicit Constraints (budget, laws of physics, strict requirements).
+2. Hidden Assumptions (cultural habits, 'the way things are usually done', or implied limitations not actually written down).
+
+Challenge every assumption with devil's advocate reasoning. Title the document clearly.`
+      },
+      {
+        id:'C2', icon:'🧬', name:'The Mutation',
+        instruction:`Proceed with Method C: Transformative UoT — Prompt 2 (The Mutation)
+
+Apply findings from the previous round.
+
+Review the Hidden Assumptions. Perform a 'Mutation':
+1. Drop: Pick a hidden assumption and delete it entirely.
+2. Invert: Pick a rule and reverse it.
+3. Exaggerate: Pick a constraint and make it 10x worse or 10x better.
+
+Generate 3 'Alternative Universes' where these rules are changed. Describe what is now possible in each universe. Title the document clearly.`
+      },
+      {
+        id:'C3', icon:'💡', name:'The Solution',
+        instruction:`Proceed with Method C: Transformative UoT — Prompt 3 (The Solution)
+
+Apply findings from all previous rounds.
+
+Select the most interesting 'Alternative Universe' from the previous round. In that world, describe in detail how to solve the original problem — working within the new rules of that universe, not the original constraints that were deleted.
+
+Title the document clearly.`
+      }
+    ]
+  }
+};
+
+const POLISHER = {
+  id:'POLISH', icon:'✨', name:'The Polisher',
+  instruction:`You have now generated a creative solution across all previous rounds. 'Canonicalize' it:
+
+1. Summarize: Strip away the fluff and describe the core concept in two sentences.
+2. Feasibility Check: List one major reason this might fail in the real world, and suggest a specific fix to address that risk.
+3. Final Output: Present the refined solution clearly.
+
+Cross-validate against all previous round outputs. Resolve any remaining gaps, inconsistencies, or contradictions. Deliver a production-ready final document.`
+};
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+
+let currentMethod = 'A';
+let isRunning = false;
+let abortFlag = false;
+let rounds = [];       // {id, icon, name, status:'idle'|'running'|'done'|'error', output, title, summary}
+let collectedOutputs = [];
+let logLines = [];
+
+// ── METHOD SELECTION ─────────────────────────────────────────────────────────
+
+function selectMethod(m) {
+  if (isRunning) return;
+  currentMethod = m;
+  document.querySelectorAll('.method-card').forEach(c => {
+    c.classList.toggle('active', c.dataset.m === m);
+  });
+  document.getElementById('method-badge').textContent = 'Method ' + m;
+  resetView();
+}
+
+function getSteps() {
+  const steps = [...METHODS[currentMethod].steps];
+  if (document.getElementById('chk-polish').checked) steps.push(POLISHER);
+  return steps;
+}
+
+// ── LOGGING ──────────────────────────────────────────────────────────────────
+
+function addLog(msg, type='') {
+  const t = new Date().toLocaleTimeString('en-GB', {hour12:false});
+  logLines.push({ t, msg, type });
+  const box = document.getElementById('log-box');
+  const label = document.getElementById('log-label');
+  box.style.display = 'block';
+  label.style.display = 'flex';
+  const cls = type ? 'log-'+type : '';
+  box.innerHTML += `<span class="${cls}">[${t}] ${escHtml(msg)}</span>\n`;
+  box.scrollTop = box.scrollHeight;
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── TOAST ────────────────────────────────────────────────────────────────────
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+// ── PROMPT BUILDER ───────────────────────────────────────────────────────────
+
+function buildPrompt(stepInstruction) {
+  const problem = document.getElementById('inp-problem').value.trim();
+  const context = document.getElementById('inp-context').value.trim();
+  const dateNote = document.getElementById('inp-date').value.trim();
+
+  let p = SYSTEM_ROLE + '\n\n';
+  p += 'I am trying to solve the following problem:\n' + problem + '\n\n';
+
+  if (context) {
+    p += 'Additional Context:\n' + context + '\n\n';
+  }
+
+  if (collectedOutputs.length > 0) {
+    p += '--- PREVIOUS ROUND OUTPUTS (carry-forward context) ---\n\n';
+    collectedOutputs.forEach((o, i) => {
+      p += `Round ${i+1} — "${o.title}":\n${o.summary}\n\n`;
+    });
+    p += '--- END PREVIOUS OUTPUTS ---\n\n';
+    p += 'Apply findings from all previous rounds to address and resolve all outstanding (critical, high, open, conditionally resolved, partial, unresolved, and estimated) gaps, issues, risks, errors, claims, conflicts, discrepancies, assumptions, dependencies, and weaknesses.\n\n';
+  }
+
+  if (dateNote) p += 'Note: ' + dateNote + '\n\n';
+
+  p += stepInstruction + '\n\n';
+  p += QUALITY_INSTRUCTION;
+
+  return p;
+}
+
+// ── EXTRACT TITLE ────────────────────────────────────────────────────────────
+
+function extractTitleAndSummary(text) {
+  const titleMatch =
+    text.match(/^#{1,2}\s+(.+)/m) ||
+    text.match(/\*\*Title[:\s]+\*\*\s*(.+)/i) ||
+    text.match(/^Title:\s*(.+)/im) ||
+    text.match(/Document Title:\s*(.+)/i);
+
+  const title = titleMatch
+    ? titleMatch[1].replace(/\*+/g, '').trim()
+    : 'Round Output — ' + new Date().toLocaleDateString();
+
+  const clean = text.replace(/^#{1,3}[^\n]*\n/m, '').trim();
+  const summary = clean.substring(0, 500) + (clean.length > 500 ? '...' : '');
+
+  return { title, summary };
+}
+
+// ── CLAUDE API ───────────────────────────────────────────────────────────────
+
+async function callClaude(prompt) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      system: 'You are an elite strategic AI assistant. Deliver complete, rigorous, well-structured responses. Always start with a clear document title formatted as: # [Document Title]',
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error?.message || 'API request failed (' + res.status + ')');
+  }
+  const data = await res.json();
+  return data.content.map(b => b.text || '').join('\n');
+}
+
+// ── UI RENDERING ─────────────────────────────────────────────────────────────
+
+function renderPipeline() {
+  const steps = getSteps();
+  const color = METHODS[currentMethod].color;
+
+  // Track
+  const track = document.getElementById('steps-track');
+  track.innerHTML = '';
+  steps.forEach((step, i) => {
+    const r = rounds[i] || { status: 'idle' };
+    const isLast = i === steps.length - 1;
+    const item = document.createElement('div');
+    item.className = 'step-item';
+    item.id = 'step-item-' + i;
+
+    let connector = '';
+    if (!isLast) {
+      connector = `<div class="step-connector ${r.status === 'done' ? 'done' : ''}" id="conn-${i}"></div>`;
+    }
+
+    item.innerHTML = `
+      ${connector}
+      <div class="step-dot ${r.status}" id="dot-${i}" style="${r.status==='done'?'background:'+color+';border-color:'+color:r.status==='running'?'border-color:'+color:''}">
+        ${r.status === 'running' ? '<div class="spinner" style="width:12px;height:12px"></div>' : step.icon}
+      </div>
+      <div class="step-label ${r.status}" id="slabel-${i}">${step.name}</div>
+    `;
+    track.appendChild(item);
+  });
+}
+
+function updateStepDot(i, status) {
+  const color = METHODS[currentMethod].color;
+  const dot = document.getElementById('dot-' + i);
+  const lbl = document.getElementById('slabel-' + i);
+  const conn = document.getElementById('conn-' + i);
+  if (!dot) return;
+
+  dot.className = 'step-dot ' + status;
+  if (status === 'done') {
+    dot.style.background = color;
+    dot.style.borderColor = color;
+    dot.textContent = getSteps()[i].icon;
+    if (conn) conn.classList.add('done');
+  } else if (status === 'running') {
+    dot.style.background = '';
+    dot.style.borderColor = color;
+    dot.innerHTML = '<div class="spinner" style="width:12px;height:12px"></div>';
+  } else if (status === 'error') {
+    dot.style.background = '';
+    dot.style.borderColor = '';
+    dot.textContent = '✗';
+  }
+  if (lbl) {
+    lbl.className = 'step-label ' + status;
+  }
+}
+
+function updateProgress() {
+  const done = rounds.filter(r => r.status === 'done').length;
+  const total = getSteps().length;
+  const pct = total > 0 ? (done / total) * 100 : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = done + ' / ' + total + ' rounds complete';
+  document.getElementById('step-counter').textContent = done + '/' + total;
+  document.getElementById('step-counter').style.display = done > 0 ? '' : 'none';
+}
+
+function renderRoundCard(i, r) {
+  const card = document.getElementById('round-card-' + i);
+  if (!card) return;
+
+  card.className = 'round-card ' + r.status;
+
+  const pill = card.querySelector('.status-pill');
+  pill.className = 'status-pill ' + r.status;
+  pill.textContent = r.status === 'running' ? '● Running'
+                   : r.status === 'done'    ? '✓ Done'
+                   : r.status === 'error'   ? '✗ Error'
+                   : 'Queued';
+
+  const subtitle = card.querySelector('.round-subtitle');
+  if (r.title) subtitle.textContent = '"' + r.title + '"';
+
+  const copyBtn = card.querySelector('.btn-copy');
+  if (copyBtn) copyBtn.style.display = r.status === 'done' ? '' : 'none';
+
+  const body = card.querySelector('.round-body');
+  const autoExpand = document.getElementById('chk-autoexpand').checked;
+
+  if (r.status === 'running') {
+    body.className = 'round-body open';
+    body.innerHTML = `<div class="running-indicator">
+      <div class="spinner"></div>
+      <span>Sending prompt to Claude${i > 0 ? ' · carrying ' + i + ' previous output' + (i>1?'s':'') + ' as context' : ''}...</span>
+    </div>`;
+  } else if (r.status === 'done' && r.output) {
+    if (autoExpand) body.className = 'round-body open';
+    body.innerHTML = `
+      <div class="output-title-tag">📄 ${escHtml(r.title)}</div>
+      <div class="output-box">${escHtml(r.output)}</div>
+    `;
+  } else if (r.status === 'error') {
+    body.className = 'round-body open';
+    body.innerHTML = `<div class="output-box" style="border-color:#ef444450;color:#fca5a5">${escHtml(r.output)}</div>`;
+  }
+}
+
+function buildRoundCards() {
+  const container = document.getElementById('rounds-container');
+  container.innerHTML = '';
+  const steps = getSteps();
+  steps.forEach((step, i) => {
+    const div = document.createElement('div');
+    div.className = 'round-card idle';
+    div.id = 'round-card-' + i;
+    div.innerHTML = `
+      <div class="round-header" onclick="toggleRoundBody(${i})">
+        <div class="round-header-left">
+          <span class="round-icon">${step.icon}</span>
+          <div>
+            <div class="round-name">Round ${i+1}: ${escHtml(step.name)}</div>
+            <div class="round-subtitle" style="display:none"></div>
+          </div>
+        </div>
+        <div class="round-header-right">
+          <button class="btn btn-ghost btn-sm btn-copy" style="display:none" onclick="event.stopPropagation();copyRound(${i})">Copy</button>
+          <span class="status-pill">Queued</span>
+          <span class="chevron" id="chev-${i}">▼</span>
+        </div>
+      </div>
+      <div class="round-body" id="body-${i}"></div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function toggleRoundBody(i) {
+  const body = document.getElementById('body-' + i);
+  const chev = document.getElementById('chev-' + i);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  if (chev) chev.classList.toggle('open', !isOpen);
+}
+
+function resetView() {
+  rounds = [];
+  collectedOutputs = [];
+  logLines = [];
+  document.getElementById('log-box').innerHTML = '';
+  document.getElementById('log-box').style.display = 'none';
+  document.getElementById('log-label').style.display = 'none';
+  document.getElementById('empty-state').style.display = 'flex';
+  document.getElementById('pipeline-section').style.display = 'none';
+  document.getElementById('rounds-container').innerHTML = '';
+  document.getElementById('progress-fill').style.width = '0%';
+  document.getElementById('progress-label').textContent = '';
+  document.getElementById('btn-export').style.display = 'none';
+  document.getElementById('step-counter').style.display = 'none';
+}
+
+// ── PIPELINE RUN ─────────────────────────────────────────────────────────────
+
+async function runPipeline() {
+  const problem = document.getElementById('inp-problem').value.trim();
+  if (!problem) { showToast('⚠ Please enter a problem statement first.'); return; }
+  if (isRunning) return;
+
+  isRunning = true;
+  abortFlag = false;
+  collectedOutputs = [];
+  logLines = [];
+
+  // Setup UI
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('pipeline-section').style.display = 'block';
+  document.getElementById('btn-run').style.display = 'none';
+  document.getElementById('btn-stop').style.display = '';
+  document.getElementById('btn-export').style.display = 'none';
+
+  const steps = getSteps();
+  rounds = steps.map(s => ({ id:s.id, icon:s.icon, name:s.name, status:'idle', output:null, title:null, summary:null }));
+
+  renderPipeline();
+  buildRoundCards();
+  updateProgress();
+
+  addLog('Pipeline started · Method ' + currentMethod + ' · ' + steps.length + ' rounds', 'info');
+
+  for (let i = 0; i < steps.length; i++) {
+    if (abortFlag) { addLog('Pipeline aborted.', 'warn'); break; }
+
+    const step = steps[i];
+    addLog('▶ Round ' + (i+1) + ': ' + step.name);
+
+    rounds[i].status = 'running';
+    updateStepDot(i, 'running');
+    renderRoundCard(i, rounds[i]);
+
+    try {
+      const prompt = buildPrompt(step.instruction);
+      addLog('  Prompt built (~' + Math.round(prompt.length/4) + ' tokens est.)');
+      addLog('  Calling Claude API...');
+
+      const output = await callClaude(prompt);
+      const { title, summary } = extractTitleAndSummary(output);
+
+      rounds[i].status  = 'done';
+      rounds[i].output  = output;
+      rounds[i].title   = title;
+      rounds[i].summary = summary;
+
+      collectedOutputs.push({ title, summary, fullOutput: output });
+
+      addLog('  ✅ Done — "' + title + '"', 'ok');
+
+      // Quality check
+      if (output.toLowerCase().includes('[confidence: low]')) {
+        addLog('  ⚠ Low confidence detected — flagging before next round', 'warn');
+      }
+
+    } catch (err) {
+      rounds[i].status = 'error';
+      rounds[i].output = err.message;
+      addLog('  ❌ Error: ' + err.message, 'err');
+    }
+
+    updateStepDot(i, rounds[i].status);
+    renderRoundCard(i, rounds[i]);
+    updateProgress();
+
+    // Pause between rounds
+    if (i < steps.length - 1 && rounds[i].status !== 'error' && !abortFlag) {
+      await new Promise(r => setTimeout(r, 600));
+    }
+    if (rounds[i].status === 'error') break;
+  }
+
+  isRunning = false;
+  document.getElementById('btn-run').style.display = '';
+  document.getElementById('btn-stop').style.display = 'none';
+
+  const doneCount = rounds.filter(r => r.status === 'done').length;
+  if (doneCount > 0) {
+    document.getElementById('btn-export').style.display = '';
+    addLog('🏁 Pipeline complete · ' + doneCount + '/' + steps.length + ' rounds succeeded', 'ok');
+    showToast('✅ Pipeline complete — ' + doneCount + ' rounds done');
+  } else {
+    addLog('Pipeline ended with no successful rounds.', 'warn');
+  }
+}
+
+function stopPipeline() {
+  abortFlag = true;
+  isRunning = false;
+  document.getElementById('btn-run').style.display = '';
+  document.getElementById('btn-stop').style.display = 'none';
+  addLog('Stop requested by user.', 'warn');
+}
+
+// ── EXPORT ───────────────────────────────────────────────────────────────────
+
+function exportAll() {
+  const done = rounds.filter(r => r.status === 'done');
+  if (!done.length) return;
+
+  let md = '# UoT Agent Export\n';
+  md += '**Method:** ' + METHODS[currentMethod].label + '\n';
+  md += '**Generated:** ' + new Date().toLocaleString() + '\n';
+  md += '**Problem:** ' + document.getElementById('inp-problem').value.trim() + '\n\n---\n\n';
+
+  done.forEach((r, i) => {
+    md += `## Round ${i+1}: ${r.name}\n`;
+    md += `**Document Title:** ${r.title}\n\n`;
+    md += r.output + '\n\n---\n\n';
+  });
+
+  const blob = new Blob([md], { type: 'text/markdown' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'UoT_' + currentMethod + '_' + Date.now() + '.md';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('📥 Exported to Markdown');
+}
+
+// ── COPY ROUND ───────────────────────────────────────────────────────────────
+
+function copyRound(i) {
+  const r = rounds[i];
+  if (!r || !r.output) return;
+  navigator.clipboard.writeText(r.output).then(() => showToast('📋 Copied round ' + (i+1)));
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+
+window.addEventListener('DOMContentLoaded', () => {
+  resetView();
+  // Disable inputs while running (propagate)
+  const allInputs = ['inp-problem','inp-context','inp-date','chk-polish','chk-autoexpand','inp-thresh'];
+  const origRun = window.runPipeline;
+  window.runPipeline = async function() {
+    allInputs.forEach(id => { const el = document.getElementById(id); if(el) el.disabled = true; });
+    await origRun();
+    allInputs.forEach(id => { const el = document.getElementById(id); if(el) el.disabled = false; });
+  };
+});
+</script>
+</body>
+</html>
