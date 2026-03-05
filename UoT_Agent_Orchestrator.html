@@ -558,6 +558,110 @@
     color: var(--text2);
   }
 
+  /* ── API PROVIDER TOGGLE ── */
+  .provider-toggle {
+    display: flex;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .provider-btn {
+    flex: 1;
+    padding: 7px 0;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-align: center;
+    cursor: pointer;
+    background: var(--bg3);
+    color: var(--text3);
+    border: none;
+    transition: all 0.2s;
+    border-right: 1px solid var(--border);
+  }
+  .provider-btn:last-child { border-right: none; }
+  .provider-btn.active-anthropic {
+    background: #1a2a4a;
+    color: #d4a574;
+    border-color: #d4a57440;
+  }
+  .provider-btn.active-openai {
+    background: #1a2e1a;
+    color: #74d4a5;
+    border-color: #74d4a540;
+  }
+  .provider-btn:hover:not([class*="active-"]) {
+    background: #151c2e;
+    color: var(--text2);
+  }
+
+  .api-key-wrap {
+    position: relative;
+    margin-bottom: 10px;
+  }
+  .api-key-wrap input {
+    padding-right: 36px;
+    font-size: 11px;
+  }
+  .api-key-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 13px;
+    padding: 2px;
+    line-height: 1;
+  }
+  .api-key-toggle:hover { color: var(--text2); }
+
+  .api-status {
+    font-family: var(--mono);
+    font-size: 9px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    display: none;
+  }
+  .api-status.ok {
+    display: block;
+    color: var(--success);
+    background: #0a2015;
+    border: 1px solid #22c55e30;
+  }
+  .api-status.missing {
+    display: block;
+    color: #fbbf24;
+    background: #1a1808;
+    border: 1px solid #fbbf2430;
+  }
+
+  .model-select {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 8px 10px;
+    font-size: 11px;
+    font-family: var(--mono);
+    outline: none;
+    cursor: pointer;
+    margin-bottom: 10px;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%236b7a9a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 28px;
+  }
+  .model-select:focus { border-color: var(--accent-A); }
+  .model-select:disabled { opacity: 0.5; cursor: not-allowed; }
+
   /* ── CHECKPOINT INDICATOR ── */
   .checkpoint-bar {
     font-family: var(--mono);
@@ -598,6 +702,7 @@
     </div>
     <div class="header-right">
       <span class="badge" id="method-badge">Method A</span>
+      <span class="badge" id="provider-badge" style="color:#d4a574">Anthropic</span>
       <span class="badge" id="step-counter" style="display:none"></span>
       <button class="btn btn-ghost btn-sm" id="btn-export" style="display:none" onclick="exportAll()">&#8595; Export MD</button>
       <button class="btn btn-danger btn-sm" id="btn-stop" style="display:none" onclick="stopPipeline()">Stop</button>
@@ -651,6 +756,33 @@ Saudi Arabia's aviation sector is expanding faster than its lubricant supply cha
 
         <div class="section-label">Date / Strategy Note</div>
         <textarea id="inp-date" rows="2">Petrolube's Innovation &amp; Transformation Strategy 2026-2030 has not yet been approved and is under review by the CEO and CFO. Update all dates to reflect starting on 31st March 2026.</textarea>
+
+        <div class="section-label">AI Provider</div>
+        <div class="provider-toggle">
+          <button class="provider-btn active-anthropic" id="btn-anthropic" onclick="switchProvider('anthropic')">Anthropic</button>
+          <button class="provider-btn" id="btn-openai" onclick="switchProvider('openai')">OpenAI</button>
+        </div>
+
+        <div class="api-key-wrap">
+          <input type="password" id="inp-api-key" placeholder="Paste your API key here..." autocomplete="off">
+          <button class="api-key-toggle" onclick="toggleKeyVisibility()" title="Show/hide key" id="key-eye">&#128065;</button>
+        </div>
+        <div class="api-status" id="api-status"></div>
+
+        <div style="font-family:var(--mono);font-size:11px;color:var(--text2);margin-bottom:4px;">Model</div>
+        <select class="model-select" id="sel-model" onchange="onModelChange()">
+          <optgroup label="Anthropic" id="optgroup-anthropic">
+            <option value="claude-opus-4-20250514">Claude Opus 4</option>
+            <option value="claude-sonnet-4-20250514">Claude Sonnet 4</option>
+            <option value="claude-haiku-4-5-20251001">Claude Haiku 4.5</option>
+          </optgroup>
+          <optgroup label="OpenAI" id="optgroup-openai" disabled>
+            <option value="gpt-4o">GPT-4o</option>
+            <option value="gpt-4o-mini">GPT-4o Mini</option>
+            <option value="o3">o3</option>
+            <option value="o4-mini">o4-mini</option>
+          </optgroup>
+        </select>
 
         <div class="section-label">Options</div>
         <label class="checkbox-row">
@@ -1143,24 +1275,176 @@ function extractTitleAndSummary(text) {
 
 // ── CLAUDE API ───────────────────────────────────────────────────────────────
 
+// ── API PROVIDER STATE ───────────────────────────────────────────────────────
+
+let currentProvider = 'anthropic'; // 'anthropic' | 'openai'
+
+const SYSTEM_PROMPT_FOR_API = `You are an elite strategic AI assistant operating at PhD-level rigour. Deliver complete, rigorous, well-structured responses. Always start with a clear document title formatted as: # [Document Title]. Include Empirical Confidence Matrix and Intelligence Gaps Resolution Status in all deliverables. Your responses must be production-grade: accurate, cross-validated, and ready to send.`;
+
+function switchProvider(provider) {
+  if (isRunning) return;
+  currentProvider = provider;
+
+  const btnA = document.getElementById('btn-anthropic');
+  const btnO = document.getElementById('btn-openai');
+  const optA = document.getElementById('optgroup-anthropic');
+  const optO = document.getElementById('optgroup-openai');
+  const sel = document.getElementById('sel-model');
+
+  btnA.className = 'provider-btn' + (provider === 'anthropic' ? ' active-anthropic' : '');
+  btnO.className = 'provider-btn' + (provider === 'openai' ? ' active-openai' : '');
+
+  // Update header badge
+  const pBadge = document.getElementById('provider-badge');
+  if (pBadge) {
+    pBadge.textContent = provider === 'anthropic' ? 'Anthropic' : 'OpenAI';
+    pBadge.style.color = provider === 'anthropic' ? '#d4a574' : '#74d4a5';
+  }
+
+  if (provider === 'anthropic') {
+    optA.disabled = false;
+    optO.disabled = true;
+    sel.value = 'claude-opus-4-20250514';
+  } else {
+    optA.disabled = true;
+    optO.disabled = false;
+    sel.value = 'gpt-4o';
+  }
+
+  // Clear key and re-check — different providers need different keys
+  validateApiKey();
+  saveSettings();
+}
+
+function toggleKeyVisibility() {
+  const inp = document.getElementById('inp-api-key');
+  const eye = document.getElementById('key-eye');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    eye.innerHTML = '&#128064;';
+  } else {
+    inp.type = 'password';
+    eye.innerHTML = '&#128065;';
+  }
+}
+
+function validateApiKey() {
+  const key = document.getElementById('inp-api-key').value.trim();
+  const status = document.getElementById('api-status');
+
+  if (!key) {
+    status.className = 'api-status missing';
+    status.textContent = 'No API key set — enter your key above';
+    return false;
+  }
+
+  if (currentProvider === 'anthropic' && !key.startsWith('sk-ant-')) {
+    status.className = 'api-status missing';
+    status.textContent = 'Anthropic keys start with sk-ant-...';
+    return true; // still allow — could be a project key
+  }
+
+  if (currentProvider === 'openai' && !key.startsWith('sk-')) {
+    status.className = 'api-status missing';
+    status.textContent = 'OpenAI keys start with sk-...';
+    return true;
+  }
+
+  status.className = 'api-status ok';
+  status.textContent = currentProvider === 'anthropic'
+    ? 'Anthropic key set'
+    : 'OpenAI key set';
+  return true;
+}
+
+function onModelChange() {
+  saveSettings();
+}
+
+function getApiKey() {
+  return document.getElementById('inp-api-key').value.trim();
+}
+
+function getSelectedModel() {
+  return document.getElementById('sel-model').value;
+}
+
+// Persist settings to localStorage
+function saveSettings() {
+  try {
+    const settings = {
+      provider: currentProvider,
+      model: getSelectedModel(),
+      apiKey: getApiKey()
+    };
+    localStorage.setItem('uot_settings', JSON.stringify(settings));
+  } catch(e) { /* ignore */ }
+}
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem('uot_settings');
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    if (s.apiKey) document.getElementById('inp-api-key').value = s.apiKey;
+    if (s.provider) switchProvider(s.provider);
+    if (s.model) {
+      const sel = document.getElementById('sel-model');
+      if ([...sel.options].some(o => o.value === s.model)) {
+        sel.value = s.model;
+      }
+    }
+    validateApiKey();
+  } catch(e) { /* ignore */ }
+}
+
+// Listen for key changes
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('inp-api-key').addEventListener('input', () => {
+    validateApiKey();
+    saveSettings();
+  });
+});
+
+// ── UNIFIED API CALL ─────────────────────────────────────────────────────────
+
 async function callClaude(prompt) {
+  const apiKey = getApiKey();
+  if (!apiKey) {
+    throw new Error('No API key provided. Enter your ' + currentProvider + ' API key in the sidebar.');
+  }
+  const model = getSelectedModel();
+
+  if (currentProvider === 'openai') {
+    return await callOpenAI(prompt, apiKey, model);
+  } else {
+    return await callAnthropic(prompt, apiKey, model);
+  }
+}
+
+async function callAnthropic(prompt, apiKey, model) {
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
     body: JSON.stringify({
-      model: 'claude-opus-4-20250514',
+      model: model,
       max_tokens: 16000,
-      system: `You are an elite strategic AI assistant operating at PhD-level rigour. Deliver complete, rigorous, well-structured responses. Always start with a clear document title formatted as: # [Document Title]. Include Empirical Confidence Matrix and Intelligence Gaps Resolution Status in all deliverables. Your responses must be production-grade: accurate, cross-validated, and ready to send.`,
+      system: SYSTEM_PROMPT_FOR_API,
       messages: [{ role: 'user', content: prompt }]
     })
   });
   if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.error?.message || 'API request failed (' + res.status + ')');
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || 'Anthropic API failed (' + res.status + ')');
   }
   const data = await res.json();
 
-  // Track token usage for checkpoint protocol
+  // Track token usage
   if (data.usage) {
     totalTokensEstimate += (data.usage.input_tokens || 0) + (data.usage.output_tokens || 0);
     addLog(`  Token usage: ~${totalTokensEstimate.toLocaleString()} total (${Math.round(totalTokensEstimate / 190000 * 100)}% of budget)`, 'info');
@@ -1170,6 +1454,40 @@ async function callClaude(prompt) {
   }
 
   return data.content.map(b => b.text || '').join('\n');
+}
+
+async function callOpenAI(prompt, apiKey, model) {
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + apiKey
+    },
+    body: JSON.stringify({
+      model: model,
+      max_tokens: 16000,
+      messages: [
+        { role: 'system', content: SYSTEM_PROMPT_FOR_API },
+        { role: 'user', content: prompt }
+      ]
+    })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || 'OpenAI API failed (' + res.status + ')');
+  }
+  const data = await res.json();
+
+  // Track token usage
+  if (data.usage) {
+    totalTokensEstimate += (data.usage.prompt_tokens || 0) + (data.usage.completion_tokens || 0);
+    addLog(`  Token usage: ~${totalTokensEstimate.toLocaleString()} total (${Math.round(totalTokensEstimate / 190000 * 100)}% of budget)`, 'info');
+    if (totalTokensEstimate > 114000) {
+      addLog('  TOKEN BUDGET ALERT: Usage exceeds 60% (114K tokens). Consider checkpointing.', 'warn');
+    }
+  }
+
+  return data.choices[0]?.message?.content || '';
 }
 
 // ── UI RENDERING ─────────────────────────────────────────────────────────────
@@ -1383,7 +1701,7 @@ async function runPipeline() {
       const prompt = buildPrompt(step.instruction);
       const estTokens = Math.round(prompt.length / 4);
       addLog('  Prompt built (~' + estTokens.toLocaleString() + ' tokens est.)');
-      addLog('  Calling Claude API (claude-opus-4)...');
+      addLog('  Calling ' + currentProvider.toUpperCase() + ' API (' + getSelectedModel() + ')...');
 
       const output = await callClaude(prompt);
       const { title, summary } = extractTitleAndSummary(output);
@@ -1494,15 +1812,18 @@ function copyRound(i) {
 
 window.addEventListener('DOMContentLoaded', () => {
   resetView();
+  loadSettings();
+  validateApiKey();
+
   // Disable inputs while running (propagate)
-  const allInputs = ['inp-problem','inp-context','inp-date','chk-polish','chk-autoexpand','inp-thresh'];
+  const allInputs = ['inp-problem','inp-context','inp-date','chk-polish','chk-autoexpand','inp-thresh','inp-api-key','sel-model'];
   const origRun = window.runPipeline;
   window.runPipeline = async function() {
     allInputs.forEach(id => { const el = document.getElementById(id); if(el) el.disabled = true; });
-    document.querySelectorAll('.method-card').forEach(c => c.style.pointerEvents = 'none');
+    document.querySelectorAll('.method-card, .provider-btn').forEach(c => c.style.pointerEvents = 'none');
     await origRun();
     allInputs.forEach(id => { const el = document.getElementById(id); if(el) el.disabled = false; });
-    document.querySelectorAll('.method-card').forEach(c => c.style.pointerEvents = '');
+    document.querySelectorAll('.method-card, .provider-btn').forEach(c => c.style.pointerEvents = '');
   };
 });
 </script>
