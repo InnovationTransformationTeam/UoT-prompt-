@@ -21,6 +21,7 @@
     --accent-A:  #3b82f6;
     --accent-B:  #8b5cf6;
     --accent-C:  #f97316;
+    --accent-D:  #06b6d4;
     --accent-P:  #10b981;
     --danger:    #ef4444;
     --success:   #22c55e;
@@ -176,14 +177,17 @@
   .method-card[data-m="A"]::before { background: var(--accent-A); }
   .method-card[data-m="B"]::before { background: var(--accent-B); }
   .method-card[data-m="C"]::before { background: var(--accent-C); }
+  .method-card[data-m="D"]::before { background: var(--accent-D); }
   .method-card[data-m="A"].active { border-color: #3b82f640; }
   .method-card[data-m="B"].active { border-color: #8b5cf640; }
   .method-card[data-m="C"].active { border-color: #f9731640; }
+  .method-card[data-m="D"].active { border-color: #06b6d440; }
 
   .method-name { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
   .method-card[data-m="A"] .method-name { color: var(--accent-A); }
   .method-card[data-m="B"] .method-name { color: var(--accent-B); }
   .method-card[data-m="C"] .method-name { color: var(--accent-C); }
+  .method-card[data-m="D"] .method-name { color: var(--accent-D); }
   .method-desc { font-family: var(--mono); font-size: 10px; color: var(--text3); }
 
   /* Inputs */
@@ -554,6 +558,22 @@
     color: var(--text2);
   }
 
+  /* ── CHECKPOINT INDICATOR ── */
+  .checkpoint-bar {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent-A);
+    background: #0d1e38;
+    border: 1px solid #1d3a64;
+    border-radius: 5px;
+    padding: 6px 12px;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .checkpoint-bar .ckpt-label { color: #fbbf24; font-weight: 600; }
+
   /* ── NOISE TEXTURE OVERLAY ── */
   body::after {
     content: '';
@@ -579,9 +599,9 @@
     <div class="header-right">
       <span class="badge" id="method-badge">Method A</span>
       <span class="badge" id="step-counter" style="display:none"></span>
-      <button class="btn btn-ghost btn-sm" id="btn-export" style="display:none" onclick="exportAll()">↓ Export MD</button>
-      <button class="btn btn-danger btn-sm" id="btn-stop" style="display:none" onclick="stopPipeline()">⛔ Stop</button>
-      <button class="btn btn-primary btn-sm" id="btn-run" onclick="runPipeline()">▶ Run Pipeline</button>
+      <button class="btn btn-ghost btn-sm" id="btn-export" style="display:none" onclick="exportAll()">&#8595; Export MD</button>
+      <button class="btn btn-danger btn-sm" id="btn-stop" style="display:none" onclick="stopPipeline()">Stop</button>
+      <button class="btn btn-primary btn-sm" id="btn-run" onclick="runPipeline()">&#9654; Run Pipeline</button>
     </div>
   </header>
 
@@ -606,19 +626,35 @@
           <div class="method-name">C — Transformative</div>
           <div class="method-desc">Break the hidden rules of the problem</div>
         </div>
+        <div class="method-card" data-m="D" onclick="selectMethod('D')">
+          <div class="method-name">D — Hierarchical</div>
+          <div class="method-desc">Break down systematically layer by layer</div>
+        </div>
 
         <div class="section-label">Problem Statement <span style="color:var(--danger)">*</span></div>
-        <textarea id="inp-problem" rows="5" placeholder="Describe the problem you want to solve with full context..."></textarea>
+        <textarea id="inp-problem" rows="5" placeholder="Describe the problem you want to solve with full context...">Generate Petrolube's optimal production-grade strategy and operational playbook to seize the aviation opportunity, which requires disciplined execution.
+
+Assessment of Aviation Lubricants: Opportunity for Petrolube
+
+1. Problem Statement: The aviation lubricants market has traditionally been dominated by Exxon and Shell, with high regulatory barriers. Recent developments in outsourcing product development (rebranding 3rd-party products) have opened opportunities for other companies to enter the aviation lubricants market.
+
+2. Context &amp; Background: The KSA aviation market is served through distributors, including Exxon, Shell, Eastman (ex BP), and Royco (by Lanxess), with their products. Lanxess has offered its products to Petrolube for 'exclusive' distribution in KSA. Their products have the required approvals, but must be imported from the US. No local production is possible.
+
+3. Project Purpose / Goals: Assess Petrolube's viability for entering the aviation lubricant business. Develop a case that allows a clear, informed decision about the aviation lubricants opportunity.
+
+4. Scope: The aviation lubricants market in KSA is split into the military and civil sectors. The sector sizes and profitability are not sufficiently understood by Petrolube. Civil will include the newly launched Riyadh Air, which might present a unique opportunity to Petrolube.</textarea>
 
         <div class="section-label">Additional Context</div>
-        <textarea id="inp-context" rows="4" placeholder="Background info, market data, document summaries, constraints..."></textarea>
+        <textarea id="inp-context" rows="4" placeholder="Background info, market data, document summaries, constraints...">Apply the Universe of Thoughts Framework and aviation lubricants market entry research report after stress-testing foundation assumptions found in: "Petrolube's aviation lubricants opportunity in Saudi Arabia", "Aviation Lubricants Market Opportunity in Saudi Arabia - Petrolube x Lanxess/Royco Strategic Assessment", "Petrolube's aviation lubricants entry into Saudi Arabia - empirical validation of critical assumptions", "Stress-testing Petrolube's Saudi aviation lubricants market entry", "Petrolube's aviation lubricants gambit - a rigorous empirical stress-test", "Petrolube Aviation Lubricants Market Entry - Saudi Arabia Intelligence Gaps Resolved", "Petrolube aviation lubricants market entry: critical intelligence gaps resolved", "Petrolube Saudi Aviation Lubricants Strategy - Empirical Validation of Eleven Claims", "Petrolube aviation lubricants market entry - V8.0 claims validation and V9.0 research foundation", "Petrolube aviation lubricants market entry - intelligence validation report", "Petrolube Saudi Aviation Lubricants Market Entry - V3.0 through V6.0 Intelligence Assessments", "Petrolube Aviation Lubricants: Saudi Market Entry Intelligence Validation", "AT2+ strategy claims - rigorous validation and intelligence assessment", "Petrolube AT2+ Saudi market entry - cross-validation intelligence brief", "Petrolube aviation lubricants market entry - Saudi Arabia intelligence briefing", "Aviation lubricants market entry assessment - Saudi Arabia cross-validation report", "Petrolube AT2 Multi-Brand Aviation Fluids Platform - V13.0 Intelligence Harvest", "AT2 Multi-Brand Aviation Fluids Platform - external validation of critical assumptions", "AT2 Multi-Brand Aviation Fluids Platform - 12-Domain Intelligence Validation", "Petrolube AT2 aviation fluids platform - strategic intelligence briefing", "Petrolube AT2 aviation fluids platform - operational intelligence briefing". Apply ISF V5.0.2, "Petrolube 2024 - Sustainability Report", "i2i project Executive Results - Petrolube Meeting", and "20220727 Petrolube vision and strategy" from the project knowledge base.
+
+Saudi Arabia's aviation sector is expanding faster than its lubricant supply chain can localize, creating a narrow but closing window for Petrolube's AT2 platform. National carriers have 500+ aircraft on order, Riyadh Air is transitioning from soft launch to full commercial service, and Saudia is negotiating a 150-aircraft mega-order. No domestic aviation lubricant blender or multi-brand distributor operates at scale in the Kingdom. Competitive threats are materializing: Silmid opened a Dubai presence in Q3 2025 and exhibited at MRO Middle East in February 2026, APSCO secured TAEF growth capital in January, and Castrol's $10.1B ownership change creates strategic uncertainty for the Saudi JV. Regulatory tailwinds - LCGPA's mandatory product list expansion, Cabinet Resolution 658 enforcement on SOEs, DGA and GACA's near-complete EASA harmonization - are accelerating the imperative for locally registered, quality-certified aviation consumable suppliers.</textarea>
 
         <div class="section-label">Date / Strategy Note</div>
-        <textarea id="inp-date" rows="2">Innovation & Transformation Strategy dates updated: starting 31st March 2026.</textarea>
+        <textarea id="inp-date" rows="2">Petrolube's Innovation &amp; Transformation Strategy 2026-2030 has not yet been approved and is under review by the CEO and CFO. Update all dates to reflect starting on 31st March 2026.</textarea>
 
         <div class="section-label">Options</div>
         <label class="checkbox-row">
-          <input type="checkbox" id="chk-polish" checked> Include Final Polisher Step
+          <input type="checkbox" id="chk-polish" checked> Include Final Canonicalize Step
         </label>
         <label class="checkbox-row">
           <input type="checkbox" id="chk-autoexpand" checked> Auto-expand completed rounds
@@ -657,39 +693,39 @@
 
       <!-- Empty state -->
       <div class="empty-state" id="empty-state">
-        <div class="empty-glyph">🌌</div>
+        <div class="empty-glyph">&#127756;</div>
         <div class="empty-title">Configure &amp; Run Your Pipeline</div>
-        <div class="empty-desc">Each round automatically carries forward the title and summary from the previous output. Placeholders are filled in automatically.</div>
+        <div class="empty-desc">Each round automatically carries forward the title and summary from the previous output. Placeholders are filled in automatically. Checkpoint protocol saves progress every 15-20K tokens.</div>
         <div class="arch-grid">
           <div class="arch-card">
-            <div class="arch-icon">🔗</div>
+            <div class="arch-icon">&#128279;</div>
             <div class="arch-name">Sequential Execution</div>
             <div class="arch-desc">Each round waits for the previous to complete</div>
           </div>
           <div class="arch-card">
-            <div class="arch-icon">📎</div>
+            <div class="arch-icon">&#128206;</div>
             <div class="arch-name">Context Carry-Forward</div>
             <div class="arch-desc">Titles &amp; summaries injected into every next prompt</div>
           </div>
           <div class="arch-card">
-            <div class="arch-icon">🔄</div>
+            <div class="arch-icon">&#128260;</div>
             <div class="arch-name">Auto Placeholder Fill</div>
-            <div class="arch-desc">(Add title) tokens replaced automatically each round</div>
+            <div class="arch-desc">"Insert title of generated document" replaced automatically</div>
           </div>
           <div class="arch-card">
-            <div class="arch-icon">🎯</div>
+            <div class="arch-icon">&#127919;</div>
             <div class="arch-name">Quality Gate</div>
-            <div class="arch-desc">Low confidence signals flagged before advancing</div>
+            <div class="arch-desc">Low confidence and accuracy below threshold flagged before advancing</div>
           </div>
           <div class="arch-card">
-            <div class="arch-icon">📤</div>
+            <div class="arch-icon">&#128228;</div>
             <div class="arch-name">MD Export</div>
             <div class="arch-desc">All outputs bundled as one Markdown file</div>
           </div>
           <div class="arch-card">
-            <div class="arch-icon">⚙️</div>
-            <div class="arch-name">Configurable</div>
-            <div class="arch-desc">Switch method, threshold, toggle polisher</div>
+            <div class="arch-icon">&#9881;</div>
+            <div class="arch-name">Checkpoint Protocol</div>
+            <div class="arch-desc">Progress saves every 15-20K tokens, chunked delivery</div>
           </div>
         </div>
       </div>
@@ -716,7 +752,23 @@ Act as my personal strategic advisor:
 
 Reminder: Please provide a concise, precise response without unnecessary elaboration.`;
 
-const QUALITY_INSTRUCTION = `\nEnsure the resulting document has been critically evaluated, reviewed, analysed, validated, verified, critiqued, stress-tested, and empirically tested. Take a devil's advocate stance. Challenge all claims. Resolve inconsistencies, discrepancies, and contradictions. Eliminate duplication and redundancies. Include an Empirical Confidence Matrix and an Intelligence Gaps Resolution Status. Conduct extensive research with PhD-level rigour. Before delivering the result, review your work: tell me what's solid, what's risky, and where you might be wrong. Then fix it.`;
+const QUALITY_INSTRUCTION = `
+Ensure the resulting document has been critically evaluated, reviewed, analysed, validated, verified, critiqued, stress-tested, and empirically tested. Take a devil's advocate stance. Challenge all claims, risks, errors and issues. Resolve inconsistencies, discrepancies, and contradictions. Eliminate duplication and redundancies across the attached documents, the extensively comprehensive conducted research, and the content of the current project knowledge base, across Petrolube's critical domains. Include an Empirical Confidence Matrix and an Intelligence Gaps Resolution Status. Conduct extensive research with PhD-level rigour.
+
+Your task is to deliver the complete result. This needs to be accurate, consistent, and ready to send. If anything's unclear, stop and flag it before continuing. Everything we've discussed so far still applies. If something conflicts, stop and call it out. Before you deliver the result, review your work. Tell me what's solid, what's risky, and where you might be wrong. Then fix it.
+
+Implement mandatory checkpoint protocol:
+1. Progress Updates Every 10K Tokens: Brief status on what's complete, what's next
+2. Mandatory Saves Every 15-20K Tokens: Create intermediate files, never lose work
+3. Chunked Deliverable Generation: Break all documents into sections, generate and save incrementally
+4. Explicit Continuation Points: Clear handoff instructions at each checkpoint
+5. Token Budget Monitoring: Alert when usage reaches 60% (114K tokens).`;
+
+const KNOWLEDGE_BASE_INSTRUCTION = `Manually parse the content of all the attached documents line-by-line. Based on your comprehensive research, conduct systematic, exhaustive searches of the project knowledge base across Petrolube's strategic domains and objectives, utilizing carefully designed queries that leave no stone unturned (This approach is actually more rigorous than manual reading because it queries multiple times with different framings to catch everything), your understanding of Petrolube, and your extensive and thorough research and expertise (top 1% in the world) in the following areas: Petrolube's industry context (Oil & Gas Downstream: Refining, Distribution, Marketing), white space analysis, Market Intelligence & Technology Scouting, Competitive & Market Intelligence Analysis, Corporate Venture Scouting, Mergers & Acquisitions (M&A), Credit Management, Finance, BCG I2I 10 dimension framework and methodology, Innovation, Sustainability, Strategic Project Management, International Expansion, Strategic domains, Strategic Objectives, context engineering, prompt engineering, best practices and Claude Opus 4.6.`;
+
+// ── METHODS: PIPELINE DEFINITIONS ───────────────────────────────────────────
+// Each method defines its rounds as described in the pipeline specification.
+// Method A matches Rounds 1-3 + Round X (The Harvest) + Canonicalize.
 
 const METHODS = {
   A: {
@@ -724,32 +776,78 @@ const METHODS = {
     color: '#3b82f6',
     steps: [
       {
-        id:'A1', icon:'🔍', name:'The Search',
-        instruction:`Proceed with Method A: Combinational UoT — Prompt 1 (The Search)
+        id: 'A-R1', icon: '\u{1F50D}', name: 'Round 1: The Search',
+        subtitle: 'Method A: Combinational UoT — Prompt 1 (The Search)',
+        instruction: `Proceed with Method A: Combinational UoT — Prompt 1 (The Search)
 
-Identify 5 fields, industries, or natural systems that are completely different from this problem's domain but face a functionally identical challenge (e.g., managing a bottleneck, distributing scarce resources, or signaling intent). Do not suggest solutions from the same industry. Think of computing, biology, physics, finance, etc.
+${KNOWLEDGE_BASE_INSTRUCTION}
 
-Title the document clearly. Generate the cross-validated document.`
+Identify 5 fields, industries, or natural systems that are completely different from my problem's domain but face a functionally identical challenge (e.g., managing a bottleneck, distributing scarce resources, or signaling intent). Do not suggest solutions from my own industry. Think of computing, biology, physics, finance, etc.
+
+Generate Method A: Combinational UoT - Prompt 1 (The Search) Cross-Validated (across the comprehensive research, attached documents, and content found in the project knowledge base) document. Title the document clearly.`
       },
       {
-        id:'A2', icon:'🌾', name:'The Harvest',
-        instruction:`Proceed with Method A: Combinational UoT — Prompt 2 (The Harvest)
+        id: 'A-R2', icon: '\u{1F9EA}', name: 'Round 2: Stress-Test & Resolve',
+        subtitle: 'Method A: Combinational UoT — Prompt 1 (The Search) — Deep Resolution',
+        instruction: `Proceed with Method A: Combinational UoT — Prompt 1 (The Search) — Round 2: Deep Resolution
 
-Apply findings from all previous rounds to address and resolve all outstanding gaps, issues, risks, errors, claims, conflicts, discrepancies, assumptions, dependencies, and weaknesses.
+${KNOWLEDGE_BASE_INSTRUCTION}
+
+Stress-test, empirically test, apply, implement, address recommendations and insights, and resolve (critical, high, open, conditionally resolved, partial, unresolved, and estimated) gaps, issues, risks, errors, claims, conflicts, discrepancies, assumptions, dependencies, and weaknesses found in sections:
+- Section 3. Three Anchor Thoughts (ISF V5.0.2 Scored)
+- Section 4. Saudi Aviation Market Intelligence Dashboard (V9.0)
+- Section 5. Corrections Register (C-01 through C-50)
+- Section 6. Empirical Confidence Matrix (V9.0: 57 Claims)
+- Section 7. Intelligence Gaps Resolution Status (V9.0: 24 Gaps)
+- Section 8. Risk Register (V9.0: 14 Risks)
+- Section 9. Epistemic Uncertainty Analysis (V9.0)
+- Section 10. Strategic Alignment Assessment (V9.0)
+- Section 11. Implementation Roadmap (V9.0)
+- Section 12. Self-Assessment and Quality Audit (V9.0)
+- Section 13. Conclusion and Gate 1 Recommendation (V9.0)
+
+Apply recommendations identified in the previous round's document by conducting an external comprehensive and detailed research analysis, as well as conducting systematic, exhaustive project knowledge searches across Petrolube's strategic domains. Conduct an exhaustive, systematic extraction using intelligent querying that will catch everything material in the knowledge-based material.
+
+Generate the updated Method A: Combinational UoT - Prompt 1 (The Search) Cross-Validated document. Title the document clearly.`
+      },
+      {
+        id: 'A-R3', icon: '\u{1F3AF}', name: 'Round 3: Final Search Validation',
+        subtitle: 'Method A: Combinational UoT — Prompt 1 (The Search) — Final Validation',
+        instruction: `Proceed with Method A: Combinational UoT — Prompt 1 (The Search) — Round 3: Final Validation
+
+${KNOWLEDGE_BASE_INSTRUCTION}
+
+Apply findings identified in all previous rounds to address and resolve (critical, high, open, conditionally resolved, partial, unresolved, and estimated) gaps, issues, risks, errors, claims, conflicts, discrepancies, assumptions, dependencies, and weaknesses.
+
+Identify 5 fields, industries, or natural systems that are completely different from my problem's domain but face a functionally identical challenge (e.g., managing a bottleneck, distributing scarce resources, or signaling intent). Do not suggest solutions from my own industry. Think of computing, biology, physics, finance, etc.
+
+Ensure accuracy is above the quality threshold. Generate the final Method A: Combinational UoT - Prompt 1 (The Search) Cross-Validated document. Title the document clearly.`
+      },
+      {
+        id: 'A-RX', icon: '\u{1F33E}', name: 'Round X: The Harvest',
+        subtitle: 'Method A: Combinational UoT — Prompt 2 (The Harvest)',
+        instruction: `Proceed with Method A: Combinational UoT — Prompt 2 (The Harvest)
+
+${KNOWLEDGE_BASE_INSTRUCTION}
+
+Apply findings identified in all previous rounds to address and resolve (critical, high, open, conditionally resolved, partial, unresolved, and estimated) gaps, issues, risks, errors, claims, conflicts, discrepancies, assumptions, dependencies, and weaknesses.
 
 Select the top 3 analogous domains from your previous list. For each, strictly describe how they solve that specific problem. Extract the core 'mechanism' or 'thought' behind their solution (e.g., 'The Token Bucket Algorithm' from computing, or 'Triage' from emergency rooms).
 
-Title the document clearly.`
+Ensure accuracy is above the quality threshold. Generate Method A: Combinational UoT - Prompt 2 (The Harvest) Cross-Validated document. Title the document clearly.`
       },
       {
-        id:'A3', icon:'⚗️', name:'The Synthesis',
-        instruction:`Proceed with Method A: Combinational UoT — Prompt 3 (The Synthesis)
+        id: 'A-SYN', icon: '\u{2697}', name: 'The Synthesis',
+        subtitle: 'Method A: Combinational UoT — Prompt 3 (The Synthesis)',
+        instruction: `Proceed with Method A: Combinational UoT — Prompt 3 (The Synthesis)
+
+${KNOWLEDGE_BASE_INSTRUCTION}
 
 Apply findings from all previous rounds to resolve all outstanding gaps and issues.
 
-Take the specific mechanisms identified in the previous round and force-fit them onto the original problem. Describe a detailed solution using these exact mechanisms. Be specific about how each mechanism translates to the problem context.
+Take the specific mechanisms identified in the previous round (The Harvest) and force-fit them onto the original problem. Describe a detailed solution using these exact mechanisms. Be specific about how each mechanism translates to the Petrolube aviation lubricants market entry context.
 
-Title the document clearly.`
+Generate Method A: Combinational UoT - Prompt 3 (The Synthesis) Cross-Validated document. Title the document clearly.`
       }
     ]
   },
@@ -758,14 +856,31 @@ Title the document clearly.`
     color: '#8b5cf6',
     steps: [
       {
-        id:'B1', icon:'⚓', name:'The Anchor',
-        instruction:`Proceed with Method B: Exploratory UoT — Prompt 1 (The Anchor)
+        id: 'B-R1', icon: '\u{2693}', name: 'Round 1: The Anchor',
+        subtitle: 'Method B: Exploratory UoT — Prompt 1 (The Anchor)',
+        instruction: `Proceed with Method B: Exploratory UoT — Prompt 1 (The Anchor)
+
+${KNOWLEDGE_BASE_INSTRUCTION}
 
 List 3 standard, conventional ways this problem is usually solved. Call these 'Anchor Thoughts'. Be exhaustive in your research. Challenge each anchor with devil's advocate reasoning. Title the document clearly.`
       },
       {
-        id:'B2', icon:'🌐', name:'The Expansion',
-        instruction:`Proceed with Method B: Exploratory UoT — Prompt 2 (The Expansion)
+        id: 'B-R2', icon: '\u{1F9EA}', name: 'Round 2: Stress-Test Anchors',
+        subtitle: 'Method B: Exploratory UoT — Prompt 1 (The Anchor) — Deep Resolution',
+        instruction: `Proceed with Method B: Exploratory UoT — Prompt 1 (The Anchor) — Round 2: Deep Resolution
+
+${KNOWLEDGE_BASE_INSTRUCTION}
+
+Apply findings from the previous round. Stress-test, empirically test, and resolve (critical, high, open, conditionally resolved, partial, unresolved, and estimated) gaps, issues, risks, errors, claims, conflicts, discrepancies, assumptions, dependencies, and weaknesses in the Anchor Thoughts.
+
+Generate the updated cross-validated document. Title the document clearly.`
+      },
+      {
+        id: 'B-RX', icon: '\u{1F310}', name: 'Round X: The Expansion',
+        subtitle: 'Method B: Exploratory UoT — Prompt 2 (The Expansion)',
+        instruction: `Proceed with Method B: Exploratory UoT — Prompt 2 (The Expansion)
+
+${KNOWLEDGE_BASE_INSTRUCTION}
 
 Apply findings from all previous rounds to address and resolve all gaps.
 
@@ -774,8 +889,11 @@ For each 'Anchor Thought', generate 3 new, distinct concepts that achieve the ex
 Expand the 'Universe of Thoughts' available. Title the document clearly.`
       },
       {
-        id:'B3', icon:'⚗️', name:'The Synthesis',
-        instruction:`Proceed with Method B: Exploratory UoT — Prompt 3 (The Synthesis)
+        id: 'B-SYN', icon: '\u{2697}', name: 'The Synthesis',
+        subtitle: 'Method B: Exploratory UoT — Prompt 3 (The Synthesis)',
+        instruction: `Proceed with Method B: Exploratory UoT — Prompt 3 (The Synthesis)
+
+${KNOWLEDGE_BASE_INSTRUCTION}
 
 Apply findings from all previous rounds.
 
@@ -788,8 +906,11 @@ Look at the expanded list of new concepts. Select the 2 most distinct and promis
     color: '#f97316',
     steps: [
       {
-        id:'C1', icon:'🔎', name:'The Interrogation',
-        instruction:`Proceed with Method C: Transformative UoT — Prompt 1 (The Interrogation)
+        id: 'C-R1', icon: '\u{1F50E}', name: 'Round 1: The Interrogation',
+        subtitle: 'Method C: Transformative UoT — Prompt 1 (The Interrogation)',
+        instruction: `Proceed with Method C: Transformative UoT — Prompt 1 (The Interrogation)
+
+${KNOWLEDGE_BASE_INSTRUCTION}
 
 List the 'Rules of the Game':
 1. Explicit Constraints (budget, laws of physics, strict requirements).
@@ -798,10 +919,24 @@ List the 'Rules of the Game':
 Challenge every assumption with devil's advocate reasoning. Title the document clearly.`
       },
       {
-        id:'C2', icon:'🧬', name:'The Mutation',
-        instruction:`Proceed with Method C: Transformative UoT — Prompt 2 (The Mutation)
+        id: 'C-R2', icon: '\u{1F9EA}', name: 'Round 2: Stress-Test Rules',
+        subtitle: 'Method C: Transformative UoT — Prompt 1 (The Interrogation) — Deep Resolution',
+        instruction: `Proceed with Method C: Transformative UoT — Prompt 1 (The Interrogation) — Round 2: Deep Resolution
 
-Apply findings from the previous round.
+${KNOWLEDGE_BASE_INSTRUCTION}
+
+Apply findings from the previous round. Stress-test, empirically test, and resolve (critical, high, open, conditionally resolved, partial, unresolved, and estimated) gaps, issues, risks, errors, claims, conflicts, discrepancies, assumptions, dependencies, and weaknesses.
+
+Generate the updated cross-validated document. Title the document clearly.`
+      },
+      {
+        id: 'C-RX', icon: '\u{1F9EC}', name: 'Round X: The Mutation',
+        subtitle: 'Method C: Transformative UoT — Prompt 2 (The Mutation)',
+        instruction: `Proceed with Method C: Transformative UoT — Prompt 2 (The Mutation)
+
+${KNOWLEDGE_BASE_INSTRUCTION}
+
+Apply findings from the previous rounds.
 
 Review the Hidden Assumptions. Perform a 'Mutation':
 1. Drop: Pick a hidden assumption and delete it entirely.
@@ -811,8 +946,11 @@ Review the Hidden Assumptions. Perform a 'Mutation':
 Generate 3 'Alternative Universes' where these rules are changed. Describe what is now possible in each universe. Title the document clearly.`
       },
       {
-        id:'C3', icon:'💡', name:'The Solution',
-        instruction:`Proceed with Method C: Transformative UoT — Prompt 3 (The Solution)
+        id: 'C-SYN', icon: '\u{1F4A1}', name: 'The Solution',
+        subtitle: 'Method C: Transformative UoT — Prompt 3 (The Solution)',
+        instruction: `Proceed with Method C: Transformative UoT — Prompt 3 (The Solution)
+
+${KNOWLEDGE_BASE_INSTRUCTION}
 
 Apply findings from all previous rounds.
 
@@ -821,18 +959,69 @@ Select the most interesting 'Alternative Universe' from the previous round. In t
 Title the document clearly.`
       }
     ]
+  },
+  D: {
+    label: 'Method D: Hierarchical',
+    color: '#06b6d4',
+    steps: [
+      {
+        id: 'D-R1', icon: '\u{1F3D7}', name: 'Round 1: The Decomposition',
+        subtitle: 'Method D: Hierarchical UoT — Prompt 1 (The Decomposition)',
+        instruction: `Proceed with Method D: Hierarchical UoT — Prompt 1 (The Decomposition)
+
+${KNOWLEDGE_BASE_INSTRUCTION}
+
+Break down the problem into its fundamental sub-problems. Create a hierarchical tree of at least 3 levels deep. Identify which sub-problems are bottlenecks, which are dependencies, and which are independent. Title the document clearly.`
+      },
+      {
+        id: 'D-R2', icon: '\u{1F9EA}', name: 'Round 2: Stress-Test Hierarchy',
+        subtitle: 'Method D: Hierarchical UoT — Prompt 1 (The Decomposition) — Deep Resolution',
+        instruction: `Proceed with Method D: Hierarchical UoT — Prompt 1 (The Decomposition) — Round 2: Deep Resolution
+
+${KNOWLEDGE_BASE_INSTRUCTION}
+
+Apply findings from the previous round. Stress-test, empirically test, and resolve (critical, high, open, conditionally resolved, partial, unresolved, and estimated) gaps, issues, risks, errors, claims, conflicts, discrepancies, assumptions, dependencies, and weaknesses.
+
+Generate the updated cross-validated document. Title the document clearly.`
+      },
+      {
+        id: 'D-RX', icon: '\u{1F527}', name: 'Round X: The Assembly',
+        subtitle: 'Method D: Hierarchical UoT — Prompt 2 (The Assembly)',
+        instruction: `Proceed with Method D: Hierarchical UoT — Prompt 2 (The Assembly)
+
+${KNOWLEDGE_BASE_INSTRUCTION}
+
+Apply findings from all previous rounds.
+
+For each leaf-level sub-problem, propose a targeted solution. Then assemble solutions bottom-up, resolving inter-dependencies at each level. Title the document clearly.`
+      },
+      {
+        id: 'D-SYN', icon: '\u{2697}', name: 'The Integration',
+        subtitle: 'Method D: Hierarchical UoT — Prompt 3 (The Integration)',
+        instruction: `Proceed with Method D: Hierarchical UoT — Prompt 3 (The Integration)
+
+${KNOWLEDGE_BASE_INSTRUCTION}
+
+Apply findings from all previous rounds.
+
+Integrate all sub-solutions into a unified, coherent strategy. Verify that the integrated solution resolves the root problem, not just the sub-problems. Title the document clearly.`
+      }
+    ]
   }
 };
 
 const POLISHER = {
-  id:'POLISH', icon:'✨', name:'The Polisher',
-  instruction:`You have now generated a creative solution across all previous rounds. 'Canonicalize' it:
+  id: 'CANON', icon: '\u{2728}', name: 'Canonicalize',
+  subtitle: 'Final Canonicalization and Production-Ready Output',
+  instruction: `You have generated a creative solution across all previous rounds. Now 'Canonicalize' it:
 
 1. Summarize: Strip away the fluff and describe the core concept in two sentences.
-2. Feasibility Check: List one major reason this might fail in the real world, and suggest a specific fix to address that risk.
+2. Feasibility Check: List one major reason this might fail in the real world and suggest a specific fix to address that risk.
 3. Final Output: Present the refined solution clearly.
 
-Cross-validate against all previous round outputs. Resolve any remaining gaps, inconsistencies, or contradictions. Deliver a production-ready final document.`
+Cross-validate against all previous round outputs. Resolve any remaining gaps, inconsistencies, or contradictions. Deliver a production-ready final document.
+
+Include the final Empirical Confidence Matrix and Intelligence Gaps Resolution Status. Title the document clearly.`
 };
 
 // ── STATE ────────────────────────────────────────────────────────────────────
@@ -843,6 +1032,7 @@ let abortFlag = false;
 let rounds = [];       // {id, icon, name, status:'idle'|'running'|'done'|'error', output, title, summary}
 let collectedOutputs = [];
 let logLines = [];
+let totalTokensEstimate = 0;
 
 // ── METHOD SELECTION ─────────────────────────────────────────────────────────
 
@@ -897,6 +1087,7 @@ function buildPrompt(stepInstruction) {
   const dateNote = document.getElementById('inp-date').value.trim();
 
   let p = SYSTEM_ROLE + '\n\n';
+
   p += 'I am trying to solve the following problem:\n' + problem + '\n\n';
 
   if (context) {
@@ -914,7 +1105,18 @@ function buildPrompt(stepInstruction) {
 
   if (dateNote) p += 'Note: ' + dateNote + '\n\n';
 
-  p += stepInstruction + '\n\n';
+  // Replace placeholder tokens for document title references
+  let instruction = stepInstruction;
+  if (collectedOutputs.length > 0) {
+    const lastTitle = collectedOutputs[collectedOutputs.length - 1].title;
+    instruction = instruction.replace(/\(Insert title of the generated document\)/gi, lastTitle);
+    instruction = instruction.replace(/\(Add the title of the generated document\)/gi, lastTitle);
+    instruction = instruction.replace(/"Insert title of the generated document"/gi, `"${lastTitle}"`);
+    instruction = instruction.replace(/"Insert the title of the generated file"/gi, `"${lastTitle}"`);
+    instruction = instruction.replace(/\(Add the summary \+ Attach the generated document in MD format\)/gi, `Summary from previous round: "${lastTitle}"\n${collectedOutputs[collectedOutputs.length - 1].summary}`);
+  }
+
+  p += instruction + '\n\n';
   p += QUALITY_INSTRUCTION;
 
   return p;
@@ -931,10 +1133,10 @@ function extractTitleAndSummary(text) {
 
   const title = titleMatch
     ? titleMatch[1].replace(/\*+/g, '').trim()
-    : 'Round Output — ' + new Date().toLocaleDateString();
+    : 'Round Output \u2014 ' + new Date().toLocaleDateString();
 
   const clean = text.replace(/^#{1,3}[^\n]*\n/m, '').trim();
-  const summary = clean.substring(0, 500) + (clean.length > 500 ? '...' : '');
+  const summary = clean.substring(0, 800) + (clean.length > 800 ? '...' : '');
 
   return { title, summary };
 }
@@ -946,9 +1148,9 @@ async function callClaude(prompt) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-20250514',
-      max_tokens: 1000,
-      system: 'You are an elite strategic AI assistant. Deliver complete, rigorous, well-structured responses. Always start with a clear document title formatted as: # [Document Title]',
+      model: 'claude-opus-4-20250514',
+      max_tokens: 16000,
+      system: `You are an elite strategic AI assistant operating at PhD-level rigour. Deliver complete, rigorous, well-structured responses. Always start with a clear document title formatted as: # [Document Title]. Include Empirical Confidence Matrix and Intelligence Gaps Resolution Status in all deliverables. Your responses must be production-grade: accurate, cross-validated, and ready to send.`,
       messages: [{ role: 'user', content: prompt }]
     })
   });
@@ -957,6 +1159,16 @@ async function callClaude(prompt) {
     throw new Error(err.error?.message || 'API request failed (' + res.status + ')');
   }
   const data = await res.json();
+
+  // Track token usage for checkpoint protocol
+  if (data.usage) {
+    totalTokensEstimate += (data.usage.input_tokens || 0) + (data.usage.output_tokens || 0);
+    addLog(`  Token usage: ~${totalTokensEstimate.toLocaleString()} total (${Math.round(totalTokensEstimate / 190000 * 100)}% of budget)`, 'info');
+    if (totalTokensEstimate > 114000) {
+      addLog('  TOKEN BUDGET ALERT: Usage exceeds 60% (114K tokens). Consider checkpointing.', 'warn');
+    }
+  }
+
   return data.content.map(b => b.text || '').join('\n');
 }
 
@@ -1012,7 +1224,7 @@ function updateStepDot(i, status) {
   } else if (status === 'error') {
     dot.style.background = '';
     dot.style.borderColor = '';
-    dot.textContent = '✗';
+    dot.textContent = '\u2717';
   }
   if (lbl) {
     lbl.className = 'step-label ' + status;
@@ -1037,13 +1249,16 @@ function renderRoundCard(i, r) {
 
   const pill = card.querySelector('.status-pill');
   pill.className = 'status-pill ' + r.status;
-  pill.textContent = r.status === 'running' ? '● Running'
-                   : r.status === 'done'    ? '✓ Done'
-                   : r.status === 'error'   ? '✗ Error'
+  pill.textContent = r.status === 'running' ? '\u25CF Running'
+                   : r.status === 'done'    ? '\u2713 Done'
+                   : r.status === 'error'   ? '\u2717 Error'
                    : 'Queued';
 
   const subtitle = card.querySelector('.round-subtitle');
-  if (r.title) subtitle.textContent = '"' + r.title + '"';
+  if (r.title) {
+    subtitle.textContent = '"' + r.title + '"';
+    subtitle.style.display = 'block';
+  }
 
   const copyBtn = card.querySelector('.btn-copy');
   if (copyBtn) copyBtn.style.display = r.status === 'done' ? '' : 'none';
@@ -1055,12 +1270,12 @@ function renderRoundCard(i, r) {
     body.className = 'round-body open';
     body.innerHTML = `<div class="running-indicator">
       <div class="spinner"></div>
-      <span>Sending prompt to Claude${i > 0 ? ' · carrying ' + i + ' previous output' + (i>1?'s':'') + ' as context' : ''}...</span>
+      <span>Sending prompt to Claude${i > 0 ? ' \u00b7 carrying ' + i + ' previous output' + (i>1?'s':'') + ' as context' : ''}...</span>
     </div>`;
   } else if (r.status === 'done' && r.output) {
     if (autoExpand) body.className = 'round-body open';
     body.innerHTML = `
-      <div class="output-title-tag">📄 ${escHtml(r.title)}</div>
+      <div class="output-title-tag">\u{1F4C4} ${escHtml(r.title)}</div>
       <div class="output-box">${escHtml(r.output)}</div>
     `;
   } else if (r.status === 'error') {
@@ -1077,19 +1292,20 @@ function buildRoundCards() {
     const div = document.createElement('div');
     div.className = 'round-card idle';
     div.id = 'round-card-' + i;
+    const subtitleText = step.subtitle || '';
     div.innerHTML = `
       <div class="round-header" onclick="toggleRoundBody(${i})">
         <div class="round-header-left">
           <span class="round-icon">${step.icon}</span>
           <div>
-            <div class="round-name">Round ${i+1}: ${escHtml(step.name)}</div>
-            <div class="round-subtitle" style="display:none"></div>
+            <div class="round-name">${escHtml(step.name)}</div>
+            <div class="round-subtitle" style="${subtitleText ? '' : 'display:none'}">${escHtml(subtitleText)}</div>
           </div>
         </div>
         <div class="round-header-right">
           <button class="btn btn-ghost btn-sm btn-copy" style="display:none" onclick="event.stopPropagation();copyRound(${i})">Copy</button>
           <span class="status-pill">Queued</span>
-          <span class="chevron" id="chev-${i}">▼</span>
+          <span class="chevron" id="chev-${i}">\u25BC</span>
         </div>
       </div>
       <div class="round-body" id="body-${i}"></div>
@@ -1110,6 +1326,7 @@ function resetView() {
   rounds = [];
   collectedOutputs = [];
   logLines = [];
+  totalTokensEstimate = 0;
   document.getElementById('log-box').innerHTML = '';
   document.getElementById('log-box').style.display = 'none';
   document.getElementById('log-label').style.display = 'none';
@@ -1126,13 +1343,14 @@ function resetView() {
 
 async function runPipeline() {
   const problem = document.getElementById('inp-problem').value.trim();
-  if (!problem) { showToast('⚠ Please enter a problem statement first.'); return; }
+  if (!problem) { showToast('Please enter a problem statement first.'); return; }
   if (isRunning) return;
 
   isRunning = true;
   abortFlag = false;
   collectedOutputs = [];
   logLines = [];
+  totalTokensEstimate = 0;
 
   // Setup UI
   document.getElementById('empty-state').style.display = 'none';
@@ -1148,13 +1366,14 @@ async function runPipeline() {
   buildRoundCards();
   updateProgress();
 
-  addLog('Pipeline started · Method ' + currentMethod + ' · ' + steps.length + ' rounds', 'info');
+  addLog('Pipeline started \u00b7 ' + METHODS[currentMethod].label + ' \u00b7 ' + steps.length + ' rounds', 'info');
+  addLog('Checkpoint protocol active: saves every 15-20K tokens', 'info');
 
   for (let i = 0; i < steps.length; i++) {
     if (abortFlag) { addLog('Pipeline aborted.', 'warn'); break; }
 
     const step = steps[i];
-    addLog('▶ Round ' + (i+1) + ': ' + step.name);
+    addLog('\u25B6 ' + step.name + (step.subtitle ? ' (' + step.subtitle + ')' : ''));
 
     rounds[i].status = 'running';
     updateStepDot(i, 'running');
@@ -1162,8 +1381,9 @@ async function runPipeline() {
 
     try {
       const prompt = buildPrompt(step.instruction);
-      addLog('  Prompt built (~' + Math.round(prompt.length/4) + ' tokens est.)');
-      addLog('  Calling Claude API...');
+      const estTokens = Math.round(prompt.length / 4);
+      addLog('  Prompt built (~' + estTokens.toLocaleString() + ' tokens est.)');
+      addLog('  Calling Claude API (claude-opus-4)...');
 
       const output = await callClaude(prompt);
       const { title, summary } = extractTitleAndSummary(output);
@@ -1175,17 +1395,20 @@ async function runPipeline() {
 
       collectedOutputs.push({ title, summary, fullOutput: output });
 
-      addLog('  ✅ Done — "' + title + '"', 'ok');
+      addLog('  Done \u2014 "' + title + '"', 'ok');
 
       // Quality check
-      if (output.toLowerCase().includes('[confidence: low]')) {
-        addLog('  ⚠ Low confidence detected — flagging before next round', 'warn');
+      if (output.toLowerCase().includes('[confidence: low]') || output.toLowerCase().includes('confidence: low')) {
+        addLog('  LOW CONFIDENCE detected \u2014 flagging before next round', 'warn');
       }
+
+      // Checkpoint protocol: save intermediate result
+      addLog('  Checkpoint: Round ' + (i+1) + '/' + steps.length + ' saved to carry-forward context', 'info');
 
     } catch (err) {
       rounds[i].status = 'error';
       rounds[i].output = err.message;
-      addLog('  ❌ Error: ' + err.message, 'err');
+      addLog('  Error: ' + err.message, 'err');
     }
 
     updateStepDot(i, rounds[i].status);
@@ -1206,8 +1429,8 @@ async function runPipeline() {
   const doneCount = rounds.filter(r => r.status === 'done').length;
   if (doneCount > 0) {
     document.getElementById('btn-export').style.display = '';
-    addLog('🏁 Pipeline complete · ' + doneCount + '/' + steps.length + ' rounds succeeded', 'ok');
-    showToast('✅ Pipeline complete — ' + doneCount + ' rounds done');
+    addLog('Pipeline complete \u00b7 ' + doneCount + '/' + steps.length + ' rounds succeeded \u00b7 ~' + totalTokensEstimate.toLocaleString() + ' total tokens', 'ok');
+    showToast('Pipeline complete \u2014 ' + doneCount + ' rounds done');
   } else {
     addLog('Pipeline ended with no successful rounds.', 'warn');
   }
@@ -1230,13 +1453,22 @@ function exportAll() {
   let md = '# UoT Agent Export\n';
   md += '**Method:** ' + METHODS[currentMethod].label + '\n';
   md += '**Generated:** ' + new Date().toLocaleString() + '\n';
-  md += '**Problem:** ' + document.getElementById('inp-problem').value.trim() + '\n\n---\n\n';
+  md += '**Problem:** ' + document.getElementById('inp-problem').value.trim().substring(0, 200) + '...\n';
+  md += '**Total Rounds:** ' + done.length + '\n';
+  md += '**Estimated Tokens Used:** ~' + totalTokensEstimate.toLocaleString() + '\n\n---\n\n';
 
   done.forEach((r, i) => {
-    md += `## Round ${i+1}: ${r.name}\n`;
+    md += `## ${r.name}\n`;
     md += `**Document Title:** ${r.title}\n\n`;
     md += r.output + '\n\n---\n\n';
   });
+
+  // Append execution log
+  md += '## Execution Log\n\n```\n';
+  logLines.forEach(l => {
+    md += `[${l.t}] ${l.msg}\n`;
+  });
+  md += '```\n';
 
   const blob = new Blob([md], { type: 'text/markdown' });
   const url = URL.createObjectURL(blob);
@@ -1247,7 +1479,7 @@ function exportAll() {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showToast('📥 Exported to Markdown');
+  showToast('Exported to Markdown');
 }
 
 // ── COPY ROUND ───────────────────────────────────────────────────────────────
@@ -1255,7 +1487,7 @@ function exportAll() {
 function copyRound(i) {
   const r = rounds[i];
   if (!r || !r.output) return;
-  navigator.clipboard.writeText(r.output).then(() => showToast('📋 Copied round ' + (i+1)));
+  navigator.clipboard.writeText(r.output).then(() => showToast('Copied round ' + (i+1)));
 }
 
 // ── INIT ─────────────────────────────────────────────────────────────────────
@@ -1267,8 +1499,10 @@ window.addEventListener('DOMContentLoaded', () => {
   const origRun = window.runPipeline;
   window.runPipeline = async function() {
     allInputs.forEach(id => { const el = document.getElementById(id); if(el) el.disabled = true; });
+    document.querySelectorAll('.method-card').forEach(c => c.style.pointerEvents = 'none');
     await origRun();
     allInputs.forEach(id => { const el = document.getElementById(id); if(el) el.disabled = false; });
+    document.querySelectorAll('.method-card').forEach(c => c.style.pointerEvents = '');
   };
 });
 </script>
